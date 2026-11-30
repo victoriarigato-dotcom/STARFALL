@@ -1,0 +1,46 @@
+
+name: Compilar STARFALL para Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar bibliotecas
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Compilar jogo
+        run: |
+          python -m PyInstaller --clean --noconfirm --onefile --windowed --name STARFALL main.py
+
+      - name: Preparar entrega
+        run: |
+          New-Item -ItemType Directory -Force entrega
+          Copy-Item dist/STARFALL.exe entrega/
+          Copy-Item main.py entrega/
+          Copy-Item README.md entrega/
+
+      - name: Criar ZIP final
+        run: |
+          Compress-Archive -Path entrega/* -DestinationPath STARFALL_ENTREGA.zip
+
+      - name: Disponibilizar executável
+        uses: actions/upload-artifact@v4
+        with:
+          name: STARFALL-ENTREGA-WINDOWS
+          path: STARFALL_ENTREGA.zip
+
